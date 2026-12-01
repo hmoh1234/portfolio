@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Portfolio | Selected Works</title>
+    <title>Halima portfolio</title>
     <!-- Load Tailwind CSS for clean, responsive utility styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Load Inter font for modern, minimal typography -->
@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
-    <!-- Custom color tokens and smooth card hover mechanics -->
+    <!-- Custom color tokens for sleek black and pink palette -->
     <script>
         tailwind.config = {
             theme: {
@@ -20,43 +20,73 @@
                         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
                     },
                     colors: {
-                        brandBlue: '#1d4ed8',     // Clean vibrant blue
-                        brandDeep: '#320583',     // Favorite deep indigo/purple
-                        brandPurple: '#6c44bb',   // Favorite vibrant purple
-                        brandGreen: '#426843',    // Favorite muted forest/sage green
+                        obsidian: '#070709',
+                        cardDark: '#0f0b12',
+                        hotPink: '#ff2a85',
+                        rosePink: '#ff7eb3',
+                        magentaGlow: '#e040fb',
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Smooth base styling with custom gradient blending blue and #320583 */
+        /* Sleek obsidian-to-deep-pink-black background */
         body {
-            background: linear-gradient(145deg, #0f296e 0%, #1e40af 45%, #320583 100%);
+            background: radial-gradient(circle at top right, #1b0a18 0%, #09070c 45%, #050507 100%);
             min-height: 100vh;
-            color: #ffffff;
+            color: #f8fafc;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Clean, minimal glassmorphic card surface with interactive hover lift */
+        /* Minimal dark glass card with smooth hover lift & tactile press */
         .portfolio-card {
-            background: rgba(255, 255, 255, 0.96);
-            border: 2px solid transparent;
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            position: relative;
+            overflow: hidden;
+            background: rgba(16, 11, 20, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 42, 133, 0.22);
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                         box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.28s ease;
+                        border-color 0.28s ease,
+                        background-color 0.25s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Mouse-tracking radial pink spotlight glow */
+        .portfolio-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(255, 42, 133, 0.2),
+                transparent 70%
+            );
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .portfolio-card:hover::before {
+            opacity: 1;
         }
 
         .portfolio-card:hover {
             transform: translateY(-6px);
-            border-color: #6c44bb;
-            box-shadow: 0 20px 35px -10px rgba(50, 5, 131, 0.45);
+            border-color: #ff2a85;
+            box-shadow: 0 20px 40px -12px rgba(255, 42, 133, 0.35);
         }
 
-        /* Subtle green accent highlight on the third card hover for balanced palette harmony */
-        .portfolio-card.accent-green:hover {
-            border-color: #426843;
-            box-shadow: 0 20px 35px -10px rgba(66, 104, 67, 0.45);
+        /* Tactile active press & flash state on click */
+        .portfolio-card:active,
+        .portfolio-card.is-clicked {
+            transform: scale(0.97) translateY(-1px) !important;
+            border-color: #ff7eb3;
+            background: rgba(38, 15, 34, 0.96);
+            box-shadow: 0 0 32px rgba(255, 42, 133, 0.7);
         }
 
         .portfolio-card:hover .arrow-icon {
@@ -66,41 +96,60 @@
         .arrow-icon {
             transition: transform 0.25s ease;
         }
+
+        /* Expanding pink ripple burst on click */
+        .click-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            background: radial-gradient(circle, rgba(255, 126, 179, 0.85) 0%, rgba(255, 42, 133, 0.45) 55%, transparent 75%);
+            animation: rippleExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes rippleExpand {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
     </style>
 </head>
-<body class="flex flex-col justify-between selection:bg-[#6c44bb] selection:text-white">
+<body class="flex flex-col justify-between selection:bg-[#ff2a85] selection:text-white">
 
-    <!-- Main Container: Clean, minimal layout with zero clutter, stars, or extra buttons -->
+    <!-- Main Container: Clean, minimal layout with zero top clutter or extra buttons -->
     <main class="w-full max-w-5xl mx-auto px-6 py-16 sm:py-24 my-auto">
         
         <!-- Minimal Header Section -->
         <header class="mb-12 sm:mb-16 text-left">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 mb-5">
-                <span class="w-2 h-2 rounded-full bg-[#426843] ring-2 ring-white/40"></span>
-                <span class="text-xs font-medium tracking-wider uppercase text-blue-100">AI Creations</span>
-            </div>
-            
-            <h1 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
-                Portfolio
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+                Halima <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff2a85] via-[#ff7eb3] to-[#e040fb]">portfolio</span>
             </h1>
-            <p class="text-base sm:text-lg text-blue-100/85 max-w-xl font-light leading-relaxed">
-                A curated collection of interactive simulations, web experiments, and games built with AI.
+            <p class="text-base sm:text-lg text-zinc-400 max-w-xl font-light leading-relaxed">
+                Interactive simulations and games created with AI.
             </p>
         </header>
 
         <!-- Responsive 3-Card Portfolio Grid -->
         <section aria-label="Portfolio Projects" class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             
-            <!-- Card 1: Simulation 01 -->
+            <!-- Card 1: AI Simulation 01 (Hot Pink Link Accent) -->
             <a href="https://hmoh1234.github.io/portfolio/sim1.html" 
-               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between text-slate-900 no-underline focus:outline-none focus:ring-4 focus:ring-[#6c44bb]/50">
-                <div>
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#ff2a85]">
+                <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
                     <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#320583]/10 text-[#320583]">
-                            Simulation 01
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#ff2a85]/15 text-[#ff7eb3] border border-[#ff2a85]/30">
+                            AI Simulation
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-slate-100 group-hover:bg-[#320583] group-hover:text-white text-slate-600 flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#ff2a85] group-hover:text-white text-[#ff7eb3] flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
@@ -108,31 +157,35 @@
                     </div>
 
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-[#320583] mb-2 group-hover:text-[#6c44bb] transition-colors">
-                        Sim 1
+                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#ff7eb3] transition-colors">
+                        AI Simulation 01
                     </h2>
-                    <p class="text-sm text-slate-500 leading-relaxed">
+                    <p class="text-sm text-zinc-400 leading-relaxed">
                         description coming soon
                     </p>
                 </div>
 
-                <!-- Minimal Footer Accent Line -->
-                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400 group-hover:text-[#6c44bb] transition-colors">
-                    <span>Launch Project</span>
-                    <span>01</span>
+                <!-- Distinct Colored Link Bar at Bottom -->
+                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-[#ff2a85] group-hover:text-[#ff7eb3] underline decoration-[#ff2a85]/50 underline-offset-4 transition-colors">
+                        Open sim1.html &rarr;
+                    </span>
+                    <span class="text-zinc-500 font-mono">01</span>
                 </div>
             </a>
 
-            <!-- Card 2: Simulation 02 -->
-            <a href="https://hmoh1234.github.io/portfolio/sim2.html" 
-               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between text-slate-900 no-underline focus:outline-none focus:ring-4 focus:ring-[#6c44bb]/50">
-                <div>
+            <!-- Card 2: AI Simulation 02 (Soft Rose Pink Link Accent) -->
+            <a href="https://hmoh1234.github.io/portfolio/sim2s.html" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#ff7eb3]">
+                <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
                     <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#6c44bb]/15 text-[#6c44bb]">
-                            Simulation 02
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#ff7eb3]/15 text-[#ff7eb3] border border-[#ff7eb3]/30">
+                            AI Simulation
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-slate-100 group-hover:bg-[#6c44bb] group-hover:text-white text-slate-600 flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#ff7eb3] group-hover:text-black text-[#ff7eb3] flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
@@ -140,31 +193,35 @@
                     </div>
 
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-[#320583] mb-2 group-hover:text-[#6c44bb] transition-colors">
-                        Sim 2
+                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#ff7eb3] transition-colors">
+                        AI Simulation 02
                     </h2>
-                    <p class="text-sm text-slate-500 leading-relaxed">
+                    <p class="text-sm text-zinc-400 leading-relaxed">
                         description coming soon
                     </p>
                 </div>
 
-                <!-- Minimal Footer Accent Line -->
-                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400 group-hover:text-[#6c44bb] transition-colors">
-                    <span>Launch Project</span>
-                    <span>02</span>
+                <!-- Distinct Colored Link Bar at Bottom -->
+                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-[#ff7eb3] group-hover:text-white underline decoration-[#ff7eb3]/50 underline-offset-4 transition-colors">
+                        Open sim2s.html &rarr;
+                    </span>
+                    <span class="text-zinc-500 font-mono">02</span>
                 </div>
             </a>
 
-            <!-- Card 3: Game 01 -->
+            <!-- Card 3: AI Game 01 (Electric Magenta-Pink Link Accent) -->
             <a href="https://hmoh1234.github.io/portfolio/game1.html" 
-               class="portfolio-card accent-green group rounded-2xl p-7 flex flex-col justify-between text-slate-900 no-underline focus:outline-none focus:ring-4 focus:ring-[#426843]/50">
-                <div>
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#e040fb]">
+                <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
                     <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#426843]/15 text-[#426843]">
-                            Game 01
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#e040fb]/15 text-[#f48fb1] border border-[#e040fb]/30">
+                            AI Game
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-slate-100 group-hover:bg-[#426843] group-hover:text-white text-slate-600 flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#e040fb] group-hover:text-white text-[#f48fb1] flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
@@ -172,18 +229,20 @@
                     </div>
 
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-[#320583] mb-2 group-hover:text-[#426843] transition-colors">
-                        Game 1
+                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#f48fb1] transition-colors">
+                        AI Game 01
                     </h2>
-                    <p class="text-sm text-slate-500 leading-relaxed">
+                    <p class="text-sm text-zinc-400 leading-relaxed">
                         description coming soon
                     </p>
                 </div>
 
-                <!-- Minimal Footer Accent Line -->
-                <div class="mt-8 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-medium text-slate-400 group-hover:text-[#426843] transition-colors">
-                    <span>Play Game</span>
-                    <span>03</span>
+                <!-- Distinct Colored Link Bar at Bottom -->
+                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-[#f48fb1] group-hover:text-[#ff2a85] underline decoration-[#e040fb]/50 underline-offset-4 transition-colors">
+                        Play game1.html &rarr;
+                    </span>
+                    <span class="text-zinc-500 font-mono">03</span>
                 </div>
             </a>
 
@@ -191,12 +250,12 @@
     </main>
 
     <!-- Minimal Footer -->
-    <footer class="w-full max-w-5xl mx-auto px-6 py-6 text-xs text-blue-200/60 flex items-center justify-between">
-        <span>&copy; <span id="year"></span> AI Portfolio</span>
-        <span>Built with AI</span>
+    <footer class="w-full max-w-5xl mx-auto px-6 py-6 text-xs text-zinc-500 flex items-center justify-between">
+        <span>&copy; <span id="year"></span> Halima portfolio</span>
+        <span class="text-[#ff7eb3]/80">Built with AI</span>
     </footer>
 
-    <!-- Lightweight Vanilla JS for dynamic year and subtle card tilt interaction -->
+    <!-- Vanilla JS for radial spotlight, tilt, and interactive pink ripple + flash click effect -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             try {
@@ -206,17 +265,22 @@
                     yearEl.textContent = new Date().getFullYear();
                 }
 
-                // Subtle interactive tilt effect on desktop pointer hover
                 const cards = document.querySelectorAll('.portfolio-card');
+
                 cards.forEach((card) => {
+                    // Mouse-tracking radial spotlight glow & subtle 3D tilt
                     card.addEventListener('mousemove', (e) => {
                         const rect = card.getBoundingClientRect();
                         const x = e.clientX - rect.left;
                         const y = e.clientY - rect.top;
+
+                        card.style.setProperty('--mouse-x', `${x}px`);
+                        card.style.setProperty('--mouse-y', `${y}px`);
+
                         const centerX = rect.width / 2;
                         const centerY = rect.height / 2;
-                        const rotateX = ((y - centerY) / centerY) * -3;
-                        const rotateY = ((x - centerX) / centerX) * 3;
+                        const rotateX = ((y - centerY) / centerY) * -2.5;
+                        const rotateY = ((x - centerX) / centerX) * 2.5;
 
                         card.style.transform = `translateY(-6px) perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
                     });
@@ -224,9 +288,46 @@
                     card.addEventListener('mouseleave', () => {
                         card.style.transform = '';
                     });
+
+                    // Interactive Pink Ripple + Glow Flash Click Effect
+                    card.addEventListener('click', function (e) {
+                        const url = this.getAttribute('href');
+                        if (!url) return;
+
+                        // Prevent instant navigation briefly so the ripple & flash animation is clearly visible
+                        e.preventDefault();
+
+                        const rect = this.getBoundingClientRect();
+                        const size = Math.max(rect.width, rect.height);
+                        const clickX = (e.clientX ? e.clientX - rect.left : rect.width / 2) - size / 2;
+                        const clickY = (e.clientY ? e.clientY - rect.top : rect.height / 2) - size / 2;
+
+                        // Create expanding pink ripple element
+                        const ripple = document.createElement('span');
+                        ripple.className = 'click-ripple';
+                        ripple.style.width = `${size}px`;
+                        ripple.style.height = `${size}px`;
+                        ripple.style.left = `${clickX}px`;
+                        ripple.style.top = `${clickY}px`;
+                        this.appendChild(ripple);
+
+                        // Trigger tactile card flash
+                        this.classList.add('is-clicked');
+
+                        // Open link in new tab after brief visual feedback
+                        setTimeout(() => {
+                            window.open(url, '_blank', 'noopener,noreferrer');
+                        }, 240);
+
+                        // Clean up ripple and flash state
+                        setTimeout(() => {
+                            this.classList.remove('is-clicked');
+                            ripple.remove();
+                        }, 680);
+                    });
                 });
             } catch (err) {
-                console.error('Portfolio script error:', err);
+                console.error('Portfolio interaction error:', err);
             }
         });
     </script>
