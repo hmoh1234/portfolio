@@ -6,46 +6,79 @@
     <title>Halima portfolio</title>
     <!-- Load Tailwind CSS for clean, responsive utility styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Inter font for modern, minimal typography -->
+    <!-- Load Inter + Fancy Editorial Fonts (Playfair Display & Great Vibes) for Halima's signature title -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
     
-    <!-- Custom color tokens for sleek black and pink palette -->
+    <!-- Custom color tokens for Halima's palette: blue, #320583, #6c44bb, #426843 + vibrant pink -->
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serifDisplay: ['"Playfair Display"', 'Georgia', 'serif'],
+                        scriptFancy: ['"Great Vibes"', 'cursive'],
                     },
                     colors: {
-                        obsidian: '#070709',
-                        cardDark: '#0f0b12',
-                        hotPink: '#ff2a85',
-                        rosePink: '#ff7eb3',
-                        magentaGlow: '#e040fb',
+                        deepIndigo: '#320583',
+                        royalViolet: '#6c44bb',
+                        sageForest: '#426843',
+                        midnightBlue: '#071330',
+                        navyBlue: '#0a1938',
+                        electricBlue: '#1e40af',
+                        neonPink: '#ff2a85',
+                        rosePink: '#ff66b2',
                     }
                 }
             }
         }
     </script>
     <style>
-        /* Sleek obsidian-to-deep-pink-black background */
+        /* Base deep midnight-blue & black canvas backdrop */
         body {
-            background: radial-gradient(circle at top right, #1b0a18 0%, #09070c 45%, #050507 100%);
+            background-color: #030712;
             min-height: 100vh;
             color: #f8fafc;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* Full-viewport interactive HTML5 Canvas background layer */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Fancy shimmer gradient for Halima's name & pink Portfolio badge */
+        .halima-fancy-title {
+            background: linear-gradient(120deg, #ffffff 15%, #ff85c0 45%, #ff2a85 70%, #a78bfa 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: titleShimmer 6s ease-in-out infinite;
+            filter: drop-shadow(0 6px 24px rgba(255, 42, 133, 0.28));
+        }
+
+        @keyframes titleShimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
         }
 
         /* Minimal dark glass card with smooth hover lift & tactile press */
         .portfolio-card {
             position: relative;
             overflow: hidden;
-            background: rgba(16, 11, 20, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 42, 133, 0.22);
+            background: rgba(7, 19, 48, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 42, 133, 0.28);
             transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
                         box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                         border-color 0.28s ease,
@@ -54,14 +87,14 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Mouse-tracking radial pink spotlight glow */
+        /* Mouse-tracking radial spotlight glow */
         .portfolio-card::before {
             content: "";
             position: absolute;
             inset: 0;
             background: radial-gradient(
                 320px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-                rgba(255, 42, 133, 0.2),
+                var(--spot-color, rgba(255, 42, 133, 0.25)),
                 transparent 70%
             );
             opacity: 0;
@@ -76,17 +109,17 @@
 
         .portfolio-card:hover {
             transform: translateY(-6px);
-            border-color: #ff2a85;
-            box-shadow: 0 20px 40px -12px rgba(255, 42, 133, 0.35);
+            border-color: var(--accent-border, #6c44bb);
+            box-shadow: 0 20px 40px -12px var(--accent-shadow, rgba(108, 68, 187, 0.4));
         }
 
         /* Tactile active press & flash state on click */
         .portfolio-card:active,
         .portfolio-card.is-clicked {
             transform: scale(0.97) translateY(-1px) !important;
-            border-color: #ff7eb3;
-            background: rgba(38, 15, 34, 0.96);
-            box-shadow: 0 0 32px rgba(255, 42, 133, 0.7);
+            border-color: #ff66b2;
+            background: rgba(15, 23, 58, 0.94);
+            box-shadow: 0 0 34px var(--accent-shadow, rgba(255, 42, 133, 0.7));
         }
 
         .portfolio-card:hover .arrow-icon {
@@ -97,12 +130,12 @@
             transition: transform 0.25s ease;
         }
 
-        /* Expanding pink ripple burst on click */
+        /* Expanding ripple burst on click */
         .click-ripple {
             position: absolute;
             border-radius: 50%;
             transform: scale(0);
-            background: radial-gradient(circle, rgba(255, 126, 179, 0.85) 0%, rgba(255, 42, 133, 0.45) 55%, transparent 75%);
+            background: radial-gradient(circle, var(--ripple-color, rgba(255, 102, 178, 0.85)) 0%, rgba(30, 64, 175, 0.45) 55%, transparent 75%);
             animation: rippleExpand 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
             pointer-events: none;
             z-index: 20;
@@ -118,131 +151,291 @@
                 opacity: 0;
             }
         }
+
+        /* Mini Site & Game Preview Viewport inside each card */
+        .site-preview-frame {
+            position: relative;
+            width: 100%;
+            height: 176px;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            background: #040816;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.7);
+        }
+
+        .preview-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .portfolio-card:hover .preview-canvas {
+            transform: scale(1.04);
+        }
+
+        /* Scaled live site iframe overlay when hosted on GitHub Pages */
+        .live-site-iframe {
+            position: absolute;
+            top: 26px;
+            left: 0;
+            width: 1280px;
+            height: 760px;
+            border: 0;
+            transform: scale(0.34);
+            transform-origin: top left;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .live-site-iframe.is-loaded {
+            opacity: 1;
+        }
     </style>
 </head>
-<body class="flex flex-col justify-between selection:bg-[#ff2a85] selection:text-white">
+<body class="relative flex flex-col justify-between selection:bg-[#ff2a85] selection:text-white">
+
+    <!-- Special Effect Background: Interactive Pink & Blue Aurora + Constellation Canvas -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
 
     <!-- Main Container: Clean, minimal layout with zero top clutter or extra buttons -->
-    <main class="w-full max-w-5xl mx-auto px-6 py-16 sm:py-24 my-auto">
+    <main class="relative z-10 w-full max-w-5xl mx-auto px-6 py-14 sm:py-20 my-auto">
         
-        <!-- Minimal Header Section -->
-        <header class="mb-12 sm:mb-16 text-left">
-            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-3">
-                Halima <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff2a85] via-[#ff7eb3] to-[#e040fb]">portfolio</span>
+        <!-- Fancy Editorial Header Section -->
+        <header class="mb-12 sm:mb-14 text-left">
+            <div class="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-[#ff2a85]/15 border border-[#ff2a85]/40 mb-4">
+                <span class="w-2 h-2 rounded-full bg-[#ff2a85] animate-pulse"></span>
+                <span class="text-xs font-semibold tracking-[0.2em] uppercase text-[#ff66b2]">Portfolio</span>
+            </div>
+
+            <h1 class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-white mb-3">
+                <span class="font-scriptFancy text-6xl sm:text-7xl halima-fancy-title leading-none pr-1">
+                    Halima
+                </span>
+                <span class="font-serifDisplay italic text-3xl sm:text-4xl font-semibold text-[#ff2a85] tracking-tight">
+                    Portfolio
+                </span>
             </h1>
-            <p class="text-base sm:text-lg text-zinc-400 max-w-xl font-light leading-relaxed">
+
+            <p class="text-base sm:text-lg text-slate-300 max-w-xl font-light leading-relaxed">
                 Interactive simulations and games created with AI.
             </p>
         </header>
 
-        <!-- Responsive 3-Card Portfolio Grid -->
-        <section aria-label="Portfolio Projects" class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+        <!-- Responsive 4-Card Portfolio Grid (2x2 on tablet/desktop, 1 column on mobile) -->
+        <section aria-label="Portfolio Projects" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             
-            <!-- Card 1: AI Simulation 01 (Hot Pink Link Accent) -->
+            <!-- Card 1: AI Simulation 01 (Deep Royal Blue Link Accent + Live Visual Preview) -->
             <a href="https://hmoh1234.github.io/portfolio/sim1.html" 
                target="_blank" 
                rel="noopener noreferrer"
-               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#ff2a85]">
+               style="--spot-color: rgba(30, 64, 175, 0.34); --accent-border: #2563eb; --accent-shadow: rgba(30, 64, 175, 0.52); --ripple-color: rgba(59, 130, 246, 0.85);"
+               class="portfolio-card group rounded-2xl p-6 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#2563eb]">
                 <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#ff2a85]/15 text-[#ff7eb3] border border-[#ff2a85]/30">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-blue-950/90 text-blue-200 border border-blue-600/50">
                             AI Simulation
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#ff2a85] group-hover:text-white text-[#ff7eb3] flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-blue-700 group-hover:text-white text-blue-300 flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
                         </span>
                     </div>
 
+                    <!-- Live Site Visual Preview Window -->
+                    <div class="site-preview-frame mb-5">
+                        <!-- Mini Browser Top Bar -->
+                        <div class="relative z-10 h-6 px-3 bg-[#071330]/95 border-b border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-[#ff2a85]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#6c44bb]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#426843]/80"></span>
+                            </div>
+                            <span class="truncate text-blue-300/80">sim1.html</span>
+                        </div>
+                        <!-- Animated Neural Physics Simulation Canvas + Live Iframe -->
+                        <canvas id="preview-sim1" class="preview-canvas"></canvas>
+                        <iframe data-src="https://hmoh1234.github.io/portfolio/sim1.html" title="AI Simulation 01 Preview" loading="lazy" tabindex="-1" class="live-site-iframe"></iframe>
+                    </div>
+
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#ff7eb3] transition-colors">
+                    <h2 class="text-xl font-bold text-white mb-1.5 group-hover:text-blue-200 transition-colors">
                         AI Simulation 01
                     </h2>
-                    <p class="text-sm text-zinc-400 leading-relaxed">
-                        description coming soon
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Description coming soon
                     </p>
                 </div>
 
                 <!-- Distinct Colored Link Bar at Bottom -->
-                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
-                    <span class="text-[#ff2a85] group-hover:text-[#ff7eb3] underline decoration-[#ff2a85]/50 underline-offset-4 transition-colors">
+                <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-blue-300 group-hover:text-white underline decoration-blue-500/80 underline-offset-4 transition-colors">
                         Open sim1.html &rarr;
                     </span>
-                    <span class="text-zinc-500 font-mono">01</span>
+                    <span class="text-slate-500 font-mono">01</span>
                 </div>
             </a>
 
-            <!-- Card 2: AI Simulation 02 (Soft Rose Pink Link Accent) -->
+            <!-- Card 2: AI Simulation 02 (Neon Pink #ff2a85 Link Accent + Live Visual Preview) -->
             <a href="https://hmoh1234.github.io/portfolio/sim2s.html" 
                target="_blank" 
                rel="noopener noreferrer"
-               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#ff7eb3]">
+               style="--spot-color: rgba(255, 42, 133, 0.30); --accent-border: #ff2a85; --accent-shadow: rgba(255, 42, 133, 0.48); --ripple-color: rgba(255, 102, 178, 0.85);"
+               class="portfolio-card group rounded-2xl p-6 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#ff2a85]">
                 <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#ff7eb3]/15 text-[#ff7eb3] border border-[#ff7eb3]/30">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#ff2a85]/15 text-pink-200 border border-[#ff2a85]/45">
                             AI Simulation
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#ff7eb3] group-hover:text-black text-[#ff7eb3] flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#ff2a85] group-hover:text-white text-pink-300 flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
                         </span>
                     </div>
 
+                    <!-- Live Site Visual Preview Window -->
+                    <div class="site-preview-frame mb-5">
+                        <!-- Mini Browser Top Bar -->
+                        <div class="relative z-10 h-6 px-3 bg-[#071330]/95 border-b border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-[#ff2a85]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#6c44bb]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#426843]/80"></span>
+                            </div>
+                            <span class="truncate text-pink-300/80">sim2s.html</span>
+                        </div>
+                        <!-- Animated Harmonic Wave & AI Field Canvas + Live Iframe -->
+                        <canvas id="preview-sim2" class="preview-canvas"></canvas>
+                        <iframe data-src="https://hmoh1234.github.io/portfolio/sim2s.html" title="AI Simulation 02 Preview" loading="lazy" tabindex="-1" class="live-site-iframe"></iframe>
+                    </div>
+
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#ff7eb3] transition-colors">
+                    <h2 class="text-xl font-bold text-white mb-1.5 group-hover:text-pink-300 transition-colors">
                         AI Simulation 02
                     </h2>
-                    <p class="text-sm text-zinc-400 leading-relaxed">
-                        description coming soon
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Description coming soon
                     </p>
                 </div>
 
                 <!-- Distinct Colored Link Bar at Bottom -->
-                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
-                    <span class="text-[#ff7eb3] group-hover:text-white underline decoration-[#ff7eb3]/50 underline-offset-4 transition-colors">
+                <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-[#ff66b2] group-hover:text-white underline decoration-[#ff2a85]/80 underline-offset-4 transition-colors">
                         Open sim2s.html &rarr;
                     </span>
-                    <span class="text-zinc-500 font-mono">02</span>
+                    <span class="text-slate-500 font-mono">02</span>
                 </div>
             </a>
 
-            <!-- Card 3: AI Game 01 (Electric Magenta-Pink Link Accent) -->
+            <!-- Card 3: AI Game 01 (Royal Violet #6c44bb Link Accent + Live Game Visual Preview) -->
             <a href="https://hmoh1234.github.io/portfolio/game1.html" 
                target="_blank" 
                rel="noopener noreferrer"
-               class="portfolio-card group rounded-2xl p-7 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#e040fb]">
+               style="--spot-color: rgba(108, 68, 187, 0.32); --accent-border: #6c44bb; --accent-shadow: rgba(108, 68, 187, 0.5); --ripple-color: rgba(167, 139, 250, 0.85);"
+               class="portfolio-card group rounded-2xl p-6 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#6c44bb]">
                 <div class="relative z-10">
                     <!-- Top Row: Category Pill & External Link Arrow -->
-                    <div class="flex items-center justify-between mb-6">
-                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#e040fb]/15 text-[#f48fb1] border border-[#e040fb]/30">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#320583]/70 text-purple-200 border border-[#6c44bb]/55">
                             AI Game
                         </span>
-                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#e040fb] group-hover:text-white text-[#f48fb1] flex items-center justify-center transition-colors">
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-gradient-to-r group-hover:from-[#320583] group-hover:to-[#6c44bb] group-hover:text-white text-purple-300 flex items-center justify-center transition-colors">
                             <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
                             </svg>
                         </span>
                     </div>
 
+                    <!-- Live Game Visual Preview Window -->
+                    <div class="site-preview-frame mb-5">
+                        <!-- Mini Browser Top Bar -->
+                        <div class="relative z-10 h-6 px-3 bg-[#071330]/95 border-b border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-[#ff2a85]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#6c44bb]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#426843]/80"></span>
+                            </div>
+                            <span class="truncate text-purple-300/80">game1.html</span>
+                        </div>
+                        <!-- Animated Neon Orbit Arcade Game Preview Canvas + Live Iframe -->
+                        <canvas id="preview-game1" class="preview-canvas"></canvas>
+                        <iframe data-src="https://hmoh1234.github.io/portfolio/game1.html" title="AI Game 01 Preview" loading="lazy" tabindex="-1" class="live-site-iframe"></iframe>
+                    </div>
+
                     <!-- Card Title & Description -->
-                    <h2 class="text-xl font-bold text-white mb-2 group-hover:text-[#f48fb1] transition-colors">
-                        AI Game 01
+                    <h2 class="text-xl font-bold text-white mb-1.5 group-hover:text-purple-200 transition-colors">
+                        Dash and Jump
                     </h2>
-                    <p class="text-sm text-zinc-400 leading-relaxed">
-                        description coming soon
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Fast-paced rhythmic Geometry Dash-style runner—leap over spikes and beat the neon track.
                     </p>
                 </div>
 
                 <!-- Distinct Colored Link Bar at Bottom -->
-                <div class="relative z-10 mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
-                    <span class="text-[#f48fb1] group-hover:text-[#ff2a85] underline decoration-[#e040fb]/50 underline-offset-4 transition-colors">
-                        Play game1.html &rarr;
+                <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-purple-300 group-hover:text-pink-200 underline decoration-[#6c44bb]/85 underline-offset-4 transition-colors">
+                        Play Dash and Jump &rarr;
                     </span>
-                    <span class="text-zinc-500 font-mono">03</span>
+                    <span class="text-slate-500 font-mono">03</span>
+                </div>
+            </a>
+
+            <!-- Card 4: Stack the Most Food: Cake Edition (Sage Forest #426843 Link Accent + Live Game Visual Preview) -->
+            <a href="https://hmoh1234.github.io/portfolio/game2.html" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               style="--spot-color: rgba(66, 104, 67, 0.36); --accent-border: #426843; --accent-shadow: rgba(66, 104, 67, 0.52); --ripple-color: rgba(110, 168, 112, 0.85);"
+               class="portfolio-card group rounded-2xl p-6 flex flex-col justify-between no-underline focus:outline-none focus:ring-2 focus:ring-[#426843]">
+                <div class="relative z-10">
+                    <!-- Top Row: Category Pill & External Link Arrow -->
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 text-xs font-semibold rounded-full bg-[#426843]/40 text-emerald-200 border border-[#426843]/70">
+                            AI Game
+                        </span>
+                        <span class="w-9 h-9 rounded-full bg-white/5 group-hover:bg-[#426843] group-hover:text-white text-emerald-300 flex items-center justify-center transition-colors">
+                            <svg class="arrow-icon w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H8M17 7V16"/>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- Live Game Visual Preview Window -->
+                    <div class="site-preview-frame mb-5">
+                        <!-- Mini Browser Top Bar -->
+                        <div class="relative z-10 h-6 px-3 bg-[#071330]/95 border-b border-white/10 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                            <div class="flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-[#ff2a85]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#6c44bb]/80"></span>
+                                <span class="w-2 h-2 rounded-full bg-[#426843]/80"></span>
+                            </div>
+                            <span class="truncate text-emerald-300/80">game2.html</span>
+                        </div>
+                        <!-- Animated Cake Stacking Game Preview Canvas + Live Iframe -->
+                        <canvas id="preview-game2" class="preview-canvas"></canvas>
+                        <iframe data-src="https://hmoh1234.github.io/portfolio/game2.html" title="Stack the Most Food: Cake Edition Preview" loading="lazy" tabindex="-1" class="live-site-iframe"></iframe>
+                    </div>
+
+                    <!-- Card Title & Description -->
+                    <h2 class="text-xl font-bold text-white mb-1.5 group-hover:text-emerald-200 transition-colors">
+                        Stack the Most Food: Cake Edition
+                    </h2>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        Time every drop perfectly to stack towering frosted cake layers as high as you can.
+                    </p>
+                </div>
+
+                <!-- Distinct Colored Link Bar at Bottom -->
+                <div class="relative z-10 mt-6 pt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold">
+                    <span class="text-emerald-300 group-hover:text-pink-200 underline decoration-[#426843]/85 underline-offset-4 transition-colors">
+                        Play Cake Edition &rarr;
+                    </span>
+                    <span class="text-slate-500 font-mono">04</span>
                 </div>
             </a>
 
@@ -250,12 +443,12 @@
     </main>
 
     <!-- Minimal Footer -->
-    <footer class="w-full max-w-5xl mx-auto px-6 py-6 text-xs text-zinc-500 flex items-center justify-between">
-        <span>&copy; <span id="year"></span> Halima portfolio</span>
-        <span class="text-[#ff7eb3]/80">Built with AI</span>
+    <footer class="relative z-10 w-full max-w-5xl mx-auto px-6 py-6 text-xs text-slate-400 flex items-center justify-between">
+        <span>&copy; <span id="year"></span> Halima Portfolio</span>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#ff2a85] to-[#60a5fa] font-semibold">Built with AI</span>
     </footer>
 
-    <!-- Vanilla JS for radial spotlight, tilt, and interactive pink ripple + flash click effect -->
+    <!-- Vanilla JS: Interactive Aurora Background, Live Site/Game Mini-Previews & Click Ripple -->
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             try {
@@ -265,10 +458,510 @@
                     yearEl.textContent = new Date().getFullYear();
                 }
 
+                // =========================================================
+                // 1. INTERACTIVE AURORA & PARTICLE CONSTELLATION CANVAS
+                // =========================================================
+                const canvas = document.getElementById('bg-canvas');
+                const ctx = canvas.getContext('2d');
+                let width = 0;
+                let height = 0;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                const pointer = {
+                    x: window.innerWidth * 0.5,
+                    y: window.innerHeight * 0.5,
+                    targetX: window.innerWidth * 0.5,
+                    targetY: window.innerHeight * 0.5,
+                    active: false
+                };
+
+                const orbColors = [
+                    { r: 7,   g: 19,  b: 48,  a: 0.72 },
+                    { r: 10,  g: 25,  b: 56,  a: 0.65 },
+                    { r: 255, g: 42,  b: 133, a: 0.34 },
+                    { r: 50,  g: 5,   b: 131, a: 0.48 },
+                    { r: 244, g: 114, b: 182, a: 0.26 },
+                    { r: 108, g: 68,  b: 187, a: 0.32 },
+                    { r: 66,  g: 104, b: 67,  a: 0.22 }
+                ];
+
+                const particleColors = [
+                    'rgba(255, 42, 133, 0.85)',
+                    'rgba(30, 64, 175, 0.90)',
+                    'rgba(255, 102, 178, 0.85)',
+                    'rgba(108, 68, 187, 0.85)',
+                    'rgba(66, 104, 67, 0.85)'
+                ];
+
+                let orbs = [];
+                let particles = [];
+
+                function initScene() {
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    canvas.width = width * dpr;
+                    canvas.height = height * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    const baseRadius = Math.max(width, height) * 0.42;
+                    orbs = orbColors.map((c, idx) => ({
+                        x: width * (0.2 + idx * 0.2),
+                        y: height * (0.25 + (idx % 2) * 0.45),
+                        vx: (idx % 2 === 0 ? 1 : -1) * (0.22 + idx * 0.05),
+                        vy: (idx < 2 ? 1 : -1) * (0.18 + idx * 0.04),
+                        radius: baseRadius * (0.85 + (idx % 2) * 0.25),
+                        color: c,
+                        phase: idx * 1.5
+                    }));
+
+                    const particleCount = Math.min(Math.floor((width * height) / 18000), 65);
+                    particles = Array.from({ length: particleCount }, (_, i) => ({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        vx: (Math.random() - 0.5) * 0.38,
+                        vy: (Math.random() - 0.5) * 0.38,
+                        size: 1.4 + Math.random() * 1.8,
+                        color: particleColors[i % particleColors.length]
+                    }));
+                }
+
+                window.addEventListener('resize', () => {
+                    initScene();
+                    resizePreviewCanvases();
+                });
+
+                window.addEventListener('mousemove', (e) => {
+                    pointer.targetX = e.clientX;
+                    pointer.targetY = e.clientY;
+                    pointer.active = true;
+                });
+
+                window.addEventListener('touchmove', (e) => {
+                    if (e.touches && e.touches[0]) {
+                        pointer.targetX = e.touches[0].clientX;
+                        pointer.targetY = e.touches[0].clientY;
+                        pointer.active = true;
+                    }
+                }, { passive: true });
+
+                let tick = 0;
+                function renderBackground() {
+                    tick += 0.008;
+
+                    pointer.x += (pointer.targetX - pointer.x) * 0.06;
+                    pointer.y += (pointer.targetY - pointer.y) * 0.06;
+
+                    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+                    bgGrad.addColorStop(0, '#030712');
+                    bgGrad.addColorStop(0.5, '#071330');
+                    bgGrad.addColorStop(1, '#0a1938');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, width, height);
+
+                    ctx.globalCompositeOperation = 'screen';
+                    for (let i = 0; i < orbs.length; i++) {
+                        const orb = orbs[i];
+                        orb.x += orb.vx + Math.cos(tick + orb.phase) * 0.25;
+                        orb.y += orb.vy + Math.sin(tick + orb.phase) * 0.25;
+
+                        if (orb.x < -orb.radius * 0.25 || orb.x > width + orb.radius * 0.25) orb.vx *= -1;
+                        if (orb.y < -orb.radius * 0.25 || orb.y > height + orb.radius * 0.25) orb.vy *= -1;
+
+                        const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.radius);
+                        const { r, g, b, a } = orb.color;
+                        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${a})`);
+                        grad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${a * 0.35})`);
+                        grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    const cursorGrad = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, 260);
+                    cursorGrad.addColorStop(0, 'rgba(255, 42, 133, 0.22)');
+                    cursorGrad.addColorStop(0.5, 'rgba(10, 25, 56, 0.28)');
+                    cursorGrad.addColorStop(1, 'rgba(3, 7, 18, 0)');
+                    ctx.fillStyle = cursorGrad;
+                    ctx.beginPath();
+                    ctx.arc(pointer.x, pointer.y, 260, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.globalCompositeOperation = 'source-over';
+
+                    const connectDist = 135;
+                    for (let i = 0; i < particles.length; i++) {
+                        const p = particles[i];
+
+                        const dxMouse = pointer.x - p.x;
+                        const dyMouse = pointer.y - p.y;
+                        const distMouse = Math.hypot(dxMouse, dyMouse);
+                        if (pointer.active && distMouse < 160 && distMouse > 1) {
+                            p.x -= (dxMouse / distMouse) * 0.45;
+                            p.y -= (dyMouse / distMouse) * 0.45;
+                        }
+
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        if (p.x < 0) p.x = width;
+                        if (p.x > width) p.x = 0;
+                        if (p.y < 0) p.y = height;
+                        if (p.y > height) p.y = 0;
+
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const p2 = particles[j];
+                            const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+                            if (dist < connectDist) {
+                                const alpha = (1 - dist / connectDist) * 0.24;
+                                ctx.strokeStyle = `rgba(244, 114, 182, ${alpha})`;
+                                ctx.lineWidth = 1;
+                                ctx.beginPath();
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(p2.x, p2.y);
+                                ctx.stroke();
+                            }
+                        }
+
+                        if (pointer.active && distMouse < 150) {
+                            const alpha = (1 - distMouse / 150) * 0.42;
+                            ctx.strokeStyle = `rgba(37, 99, 235, ${alpha})`;
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(pointer.x, pointer.y);
+                            ctx.stroke();
+                        }
+
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    requestAnimationFrame(renderBackground);
+                }
+
+                initScene();
+                renderBackground();
+
+                // =========================================================
+                // 2. LIVE VISUAL MINI-PREVIEWS FOR EACH SIMULATION & GAME
+                // =========================================================
+                const sim1Canvas = document.getElementById('preview-sim1');
+                const sim2Canvas = document.getElementById('preview-sim2');
+                const game1Canvas = document.getElementById('preview-game1');
+                const game2Canvas = document.getElementById('preview-game2');
+                const previewCanvases = [sim1Canvas, sim2Canvas, game1Canvas, game2Canvas].filter(Boolean);
+
+                function resizePreviewCanvases() {
+                    previewCanvases.forEach((c) => {
+                        const rect = c.parentElement.getBoundingClientRect();
+                        c.width = Math.max(rect.width, 280) * dpr;
+                        c.height = Math.max(rect.height - 24, 140) * dpr;
+                        const pCtx = c.getContext('2d');
+                        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    });
+                }
+                resizePreviewCanvases();
+
+                // Pre-generate simulation nodes for sim1 preview
+                const sim1Nodes = Array.from({ length: 18 }, (_, i) => ({
+                    angle: (i / 18) * Math.PI * 2,
+                    radius: 24 + (i % 3) * 18,
+                    speed: (i % 2 === 0 ? 1 : -1) * (0.012 + (i % 4) * 0.004),
+                    size: 2.5 + (i % 3)
+                }));
+
+                let pTime = 0;
+                function renderSitePreviews() {
+                    pTime += 0.03;
+
+                    // --- Preview 1: AI Simulation 01 (Orbiting Neural Physics Constellation) ---
+                    if (sim1Canvas) {
+                        const c = sim1Canvas.getContext('2d');
+                        const w = sim1Canvas.width / dpr;
+                        const h = sim1Canvas.height / dpr;
+                        c.fillStyle = '#040b1e';
+                        c.fillRect(0, 0, w, h);
+
+                        const cx = w * 0.5;
+                        const cy = h * 0.54;
+
+                        // Subtle concentric orbital rings
+                        c.strokeStyle = 'rgba(59, 130, 246, 0.16)';
+                        c.lineWidth = 1;
+                        [24, 42, 60].forEach((r) => {
+                            c.beginPath();
+                            c.arc(cx, cy, r, 0, Math.PI * 2);
+                            c.stroke();
+                        });
+
+                        // Update & draw connected simulation nodes
+                        const pts = sim1Nodes.map((n) => {
+                            n.angle += n.speed;
+                            return {
+                                x: cx + Math.cos(n.angle) * n.radius * 1.45,
+                                y: cy + Math.sin(n.angle) * n.radius * 0.85,
+                                size: n.size
+                            };
+                        });
+
+                        for (let i = 0; i < pts.length; i++) {
+                            for (let j = i + 1; j < pts.length; j++) {
+                                const dist = Math.hypot(pts[i].x - pts[j].x, pts[i].y - pts[j].y);
+                                if (dist < 52) {
+                                    c.strokeStyle = `rgba(96, 165, 250, ${(1 - dist / 52) * 0.45})`;
+                                    c.lineWidth = 1;
+                                    c.beginPath();
+                                    c.moveTo(pts[i].x, pts[i].y);
+                                    c.lineTo(pts[j].x, pts[j].y);
+                                    c.stroke();
+                                }
+                            }
+                        }
+
+                        // Central core & orbiting particles
+                        const coreGrad = c.createRadialGradient(cx, cy, 0, cx, cy, 18);
+                        coreGrad.addColorStop(0, '#60a5fa');
+                        coreGrad.addColorStop(1, 'rgba(30, 64, 175, 0)');
+                        c.fillStyle = coreGrad;
+                        c.beginPath();
+                        c.arc(cx, cy, 18, 0, Math.PI * 2);
+                        c.fill();
+
+                        pts.forEach((pt, idx) => {
+                            c.fillStyle = idx % 2 === 0 ? '#60a5fa' : '#a78bfa';
+                            c.beginPath();
+                            c.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                            c.fill();
+                        });
+
+                        c.fillStyle = '#93c5fd';
+                        c.font = '700 10px Inter, sans-serif';
+                        c.fillText('NEURAL SIM // 01', 12, 18);
+                    }
+
+                    // --- Preview 2: AI Simulation 02 (Harmonic Pink & Indigo Wave Field) ---
+                    if (sim2Canvas) {
+                        const c = sim2Canvas.getContext('2d');
+                        const w = sim2Canvas.width / dpr;
+                        const h = sim2Canvas.height / dpr;
+                        c.fillStyle = '#08061a';
+                        c.fillRect(0, 0, w, h);
+
+                        const midY = h * 0.54;
+                        const waves = [
+                            { color: '#ff2a85', amp: 20, freq: 0.032, phase: pTime * 1.4, width: 2.2 },
+                            { color: '#6c44bb', amp: 15, freq: 0.045, phase: -pTime * 1.1, width: 1.8 },
+                            { color: '#3b82f6', amp: 11, freq: 0.025, phase: pTime * 0.8 + 1.2, width: 1.5 }
+                        ];
+
+                        waves.forEach((wave) => {
+                            c.strokeStyle = wave.color;
+                            c.lineWidth = wave.width;
+                            c.beginPath();
+                            for (let x = 0; x <= w; x += 4) {
+                                const y = midY + Math.sin(x * wave.freq + wave.phase) * wave.amp * Math.sin((x / w) * Math.PI);
+                                if (x === 0) c.moveTo(x, y);
+                                else c.lineTo(x, y);
+                            }
+                            c.stroke();
+                        });
+
+                        // Glowing energy pulse riding along the main pink wave
+                        const pulseX = ((pTime * 48) % (w - 40)) + 20;
+                        const pulseY = midY + Math.sin(pulseX * 0.032 + pTime * 1.4) * 20 * Math.sin((pulseX / w) * Math.PI);
+                        c.fillStyle = '#ff66b2';
+                        c.shadowColor = '#ff2a85';
+                        c.shadowBlur = 10;
+                        c.beginPath();
+                        c.arc(pulseX, pulseY, 4.5, 0, Math.PI * 2);
+                        c.fill();
+                        c.shadowBlur = 0;
+
+                        c.fillStyle = '#f9a8d4';
+                        c.font = '700 10px Inter, sans-serif';
+                        c.fillText('WAVE FIELD // 02', 12, 18);
+                    }
+
+                    // --- Preview 3: Dash and Jump (Geometry Dash Style Runner Preview) ---
+                    if (game1Canvas) {
+                        const c = game1Canvas.getContext('2d');
+                        const w = game1Canvas.width / dpr;
+                        const h = game1Canvas.height / dpr;
+                        c.fillStyle = '#07061a';
+                        c.fillRect(0, 0, w, h);
+
+                        const groundY = h - 24;
+
+                        // Moving geometric background grid lines
+                        const scrollX = (pTime * 85) % 28;
+                        c.strokeStyle = 'rgba(108, 68, 187, 0.18)';
+                        c.lineWidth = 1;
+                        for (let gx = -scrollX; gx < w; gx += 28) {
+                            c.beginPath();
+                            c.moveTo(gx, 24);
+                            c.lineTo(gx, groundY);
+                            c.stroke();
+                        }
+
+                        // Neon floor track
+                        c.fillStyle = 'rgba(50, 5, 131, 0.55)';
+                        c.fillRect(0, groundY, w, 24);
+                        c.strokeStyle = '#ff2a85';
+                        c.lineWidth = 2;
+                        c.beginPath();
+                        c.moveTo(0, groundY);
+                        c.lineTo(w, groundY);
+                        c.stroke();
+
+                        // Scrolling geometric spikes
+                        const spikePeriod = 150;
+                        const spikeOffset = (pTime * 110) % spikePeriod;
+                        const cubeX = w * 0.28;
+                        let jumpOffset = 0;
+                        let cubeAngle = 0;
+
+                        for (let sx = w - spikeOffset; sx > -30; sx -= spikePeriod) {
+                            // Spike triangle
+                            c.fillStyle = '#ff2a85';
+                            c.strokeStyle = '#fbcfe8';
+                            c.lineWidth = 1.2;
+                            c.beginPath();
+                            c.moveTo(sx, groundY);
+                            c.lineTo(sx + 10, groundY - 20);
+                            c.lineTo(sx + 20, groundY);
+                            c.closePath();
+                            c.fill();
+                            c.stroke();
+
+                            // Trigger cube jump arc when approaching spike
+                            const distToCube = sx - cubeX;
+                            if (distToCube > -38 && distToCube < 52) {
+                                const progress = (52 - distToCube) / 90;
+                                jumpOffset = Math.sin(progress * Math.PI) * 44;
+                                cubeAngle = progress * Math.PI;
+                            }
+                        }
+
+                        // Rhythmic dashing cube character
+                        const cubeSize = 20;
+                        const cubeY = groundY - cubeSize / 2 - jumpOffset;
+                        c.save();
+                        c.translate(cubeX, cubeY);
+                        c.rotate(cubeAngle);
+                        c.fillStyle = '#38bdf8';
+                        c.shadowColor = '#6c44bb';
+                        c.shadowBlur = 10;
+                        c.fillRect(-cubeSize / 2, -cubeSize / 2, cubeSize, cubeSize);
+                        c.strokeStyle = '#ffffff';
+                        c.lineWidth = 1.5;
+                        c.strokeRect(-cubeSize / 2, -cubeSize / 2, cubeSize, cubeSize);
+                        // Cute Geometry Dash inner face
+                        c.fillStyle = '#07061a';
+                        c.fillRect(-5, -4, 3.5, 3.5);
+                        c.fillRect(2, -4, 3.5, 3.5);
+                        c.fillRect(-5, 3, 10.5, 2.5);
+                        c.restore();
+
+                        // Game HUD Score & Title badge
+                        c.fillStyle = '#e9d5ff';
+                        c.font = '700 10px Inter, sans-serif';
+                        c.fillText('DASH & JUMP // 100%', 12, 18);
+                        c.fillStyle = '#ff66b2';
+                        c.fillText('PLAY', w - 38, 18);
+                    }
+
+                    // --- Preview 4: Stack the Most Food: Cake Edition (Layered Cake Tower Preview) ---
+                    if (game2Canvas) {
+                        const c = game2Canvas.getContext('2d');
+                        const w = game2Canvas.width / dpr;
+                        const h = game2Canvas.height / dpr;
+                        c.fillStyle = '#061018';
+                        c.fillRect(0, 0, w, h);
+
+                        const centerX = w * 0.5;
+                        const plateY = h - 16;
+
+                        // Cake stand / plate
+                        c.fillStyle = '#cbd5e1';
+                        c.beginPath();
+                        c.roundRect(centerX - 64, plateY, 128, 6, 3);
+                        c.fill();
+
+                        // Stacked cake tiers (sponge + frosting + berry accents)
+                        const tiers = [
+                            { width: 96, height: 18, sponge: '#f472b6', icing: '#fff1f2' },
+                            { width: 84, height: 18, sponge: '#6c44bb', icing: '#f5d0fe' },
+                            { width: 72, height: 18, sponge: '#3b82f6', icing: '#e0f2fe' },
+                            { width: 60, height: 18, sponge: '#426843', icing: '#dcfce7' }
+                        ];
+
+                        let currentY = plateY;
+                        tiers.forEach((tier) => {
+                            currentY -= tier.height;
+                            const tx = centerX - tier.width / 2;
+                            // Cake sponge layer
+                            c.fillStyle = tier.sponge;
+                            c.beginPath();
+                            c.roundRect(tx, currentY, tier.width, tier.height, 4);
+                            c.fill();
+                            // Frosting drizzle top
+                            c.fillStyle = tier.icing;
+                            c.beginPath();
+                            c.roundRect(tx - 1, currentY, tier.width + 2, 5, 3);
+                            c.fill();
+                        });
+
+                        // Sliding top cake layer with cherry on top!
+                        const slideX = centerX + Math.sin(pTime * 1.9) * 38;
+                        const topY = currentY - 19;
+                        const topW = 48;
+                        c.fillStyle = '#ff2a85';
+                        c.beginPath();
+                        c.roundRect(slideX - topW / 2, topY, topW, 16, 4);
+                        c.fill();
+                        c.fillStyle = '#ffffff';
+                        c.beginPath();
+                        c.roundRect(slideX - topW / 2 - 1, topY, topW + 2, 4, 2);
+                        c.fill();
+                        // Cherry topper
+                        c.fillStyle = '#fb7185';
+                        c.beginPath();
+                        c.arc(slideX, topY - 4, 4, 0, Math.PI * 2);
+                        c.fill();
+
+                        c.fillStyle = '#a7f3d0';
+                        c.font = '700 10px Inter, sans-serif';
+                        c.fillText('CAKE STACK // x5', 12, 18);
+                    }
+
+                    requestAnimationFrame(renderSitePreviews);
+                }
+
+                renderSitePreviews();
+
+                // Attempt seamless live iframe load when hosted on GitHub Pages
+                document.querySelectorAll('.live-site-iframe').forEach((frame) => {
+                    const src = frame.getAttribute('data-src');
+                    if (src && window.location.protocol.startsWith('http')) {
+                        frame.src = src;
+                        frame.addEventListener('load', () => {
+                            frame.classList.add('is-loaded');
+                        });
+                    }
+                });
+
+                // =========================================================
+                // 3. PORTFOLIO CARDS: SPOTLIGHT, TILT & CLICK RIPPLE EFFECT
+                // =========================================================
                 const cards = document.querySelectorAll('.portfolio-card');
 
                 cards.forEach((card) => {
-                    // Mouse-tracking radial spotlight glow & subtle 3D tilt
                     card.addEventListener('mousemove', (e) => {
                         const rect = card.getBoundingClientRect();
                         const x = e.clientX - rect.left;
@@ -279,8 +972,8 @@
 
                         const centerX = rect.width / 2;
                         const centerY = rect.height / 2;
-                        const rotateX = ((y - centerY) / centerY) * -2.5;
-                        const rotateY = ((x - centerX) / centerX) * 2.5;
+                        const rotateX = ((y - centerY) / centerY) * -2.2;
+                        const rotateY = ((x - centerX) / centerX) * 2.2;
 
                         card.style.transform = `translateY(-6px) perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
                     });
@@ -289,12 +982,10 @@
                         card.style.transform = '';
                     });
 
-                    // Interactive Pink Ripple + Glow Flash Click Effect
                     card.addEventListener('click', function (e) {
                         const url = this.getAttribute('href');
                         if (!url) return;
 
-                        // Prevent instant navigation briefly so the ripple & flash animation is clearly visible
                         e.preventDefault();
 
                         const rect = this.getBoundingClientRect();
@@ -302,7 +993,6 @@
                         const clickX = (e.clientX ? e.clientX - rect.left : rect.width / 2) - size / 2;
                         const clickY = (e.clientY ? e.clientY - rect.top : rect.height / 2) - size / 2;
 
-                        // Create expanding pink ripple element
                         const ripple = document.createElement('span');
                         ripple.className = 'click-ripple';
                         ripple.style.width = `${size}px`;
@@ -311,15 +1001,12 @@
                         ripple.style.top = `${clickY}px`;
                         this.appendChild(ripple);
 
-                        // Trigger tactile card flash
                         this.classList.add('is-clicked');
 
-                        // Open link in new tab after brief visual feedback
                         setTimeout(() => {
                             window.open(url, '_blank', 'noopener,noreferrer');
                         }, 240);
 
-                        // Clean up ripple and flash state
                         setTimeout(() => {
                             this.classList.remove('is-clicked');
                             ripple.remove();
