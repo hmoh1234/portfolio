@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tiny note</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & THEME PALETTE
+           ========================================================================== */
+        :root {
+            /* Base Desk Colors */
+            --bg-desk: #09090d;
+            --bg-surface: rgba(18, 18, 26, 0.78);
+            --bg-grid: rgba(108, 68, 187, 0.08);
+            
+            /* User Favorite Accent Colors */
+            --fav-deep-purple: #320583;
+            --fav-violet: #6c44bb;
+            --fav-forest: #426843;
+            --fav-blue: #2563eb;
+
+            /* App Specific Glowing Colors (Black, Pink, Green) */
+            --neon-pink: #ff2a85;
+            --neon-pink-glow: rgba(255, 42, 133, 0.35);
+            --neon-green: #00f59b;
+            --neon-green-glow: rgba(0, 245, 155, 0.35);
+            --neon-purple-glow: rgba(108, 68, 187, 0.45);
+
+            /* Typography */
+            --text-main: #f4f4f8;
+            --text-muted: #9898b0;
+            /* Handwritten font stack using native system cursive/handwriting fonts (zero external libraries) */
+            --font-handwritten: 'Bradley Hand', 'Segoe Print', 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif;
+            --font-ui: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        /* ==========================================================================
+           RESET & DESK ENVIRONMENT
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden; /* Prevents scrollbars so desk feels like a fixed workspace */
+            background-color: var(--bg-desk);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            user-select: none; /* Prevents accidental text highlighting while dragging notes */
+            -webkit-user-select: none;
+        }
+
+        /* Subtle modern desk surface with ambient favorite-color lighting & minimal dot grid */
+        #desk {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(50, 5, 131, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(66, 104, 67, 0.2) 0%, transparent 45%),
+                radial-gradient(var(--bg-grid) 1.5px, transparent 1.5px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+            overflow: hidden;
+        }
+
+        /* ==========================================================================
+           TOP CONTROL DOCK (MINIMAL & FLOATING)
+           ========================================================================== */
+        .control-dock {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999; /* Always stays above scattered notes */
+            width: 92%;
+            max-width: 680px;
+            background: var(--bg-surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(108, 68, 187, 0.35);
+            border-radius: 20px;
+            padding: 16px 20px;
+            box-shadow: 
+                0 12px 35px rgba(0, 0, 0, 0.65),
+                0 0 25px rgba(50, 5, 131, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .dock-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .brand-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            width: 112px;
+            height: 36px;
+            flex-shrink: 0;
+            filter: drop-shadow(0 4px 12px rgba(108, 68, 187, 0.5));
+        }
+
+        .brand-title h1 {
+            display: none;
+        }
+
+        .welcome-msg {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        /* Role Badges (Artist, Student, Gamer) */
+        .role-badges {
+            display: flex;
+            gap: 6px;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .badge:hover, .badge.active {
+            color: #fff;
+            border-color: var(--fav-violet);
+            background: rgba(108, 68, 187, 0.25);
+            box-shadow: 0 0 10px rgba(108, 68, 187, 0.3);
+        }
+
+        /* Input Row */
+        .input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #note-input {
+            flex: 1;
+            background: rgba(8, 8, 12, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: var(--font-handwritten);
+            font-size: 1.05rem;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        #note-input::placeholder {
+            color: #63637a;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+        }
+
+        #note-input:focus {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 14px var(--neon-pink-glow);
+        }
+
+        /* Glow Color Picker Dots */
+        .color-selector {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .color-dot {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .color-dot:hover {
+            transform: scale(1.15);
+        }
+
+        .color-dot.selected {
+            border-color: #ffffff;
+            transform: scale(1.15);
+        }
+
+        .dot-pink {
+            background: var(--neon-pink);
+            box-shadow: 0 0 8px var(--neon-pink-glow);
+        }
+
+        .dot-green {
+            background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green-glow);
+        }
+
+        .dot-purple {
+            background: var(--fav-violet);
+            box-shadow: 0 0 8px var(--neon-purple-glow);
+        }
+
+        /* Add Button */
+        #add-btn {
+            background: linear-gradient(135deg, var(--fav-deep-purple), var(--fav-violet));
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 12px;
+            padding: 12px 22px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(50, 5, 131, 0.5);
+            white-space: nowrap;
+        }
+
+        #add-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(255, 42, 133, 0.45);
+            border-color: var(--neon-pink);
+        }
+
+        #add-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Cloud / Spreadsheet Sync Controls */
+        .sync-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            flex-wrap: wrap;
+        }
+
+        .sync-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .sync-btn {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 9px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sync-btn:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green-glow);
+            color: var(--neon-green);
+        }
+
+        .sync-btn.save-btn:hover {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink-glow);
+            color: var(--neon-pink);
+        }
+
+        .sync-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sync-status {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-left: auto;
+        }
+
+        /* Auth Controls & Modal */
+        .auth-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .auth-user-pill {
+            font-size: 0.75rem;
+            color: var(--neon-green);
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(0, 245, 155, 0.1);
+            border: 1px solid rgba(0, 245, 155, 0.3);
+        }
+
+        .auth-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 10, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 16px;
+        }
+
+        .auth-modal-backdrop.open {
+            display: flex;
+        }
+
+        .auth-modal {
+            width: 100%;
+            max-width: 340px;
+            background: var(--bg-surface);
+            border: 1px solid rgba(108, 68, 187, 0.5);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75), 0 0 25px rgba(50, 5, 131, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .auth-modal h2 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+        }
+
+        .auth-modal input {
+            width: 100%;
+            background: rgba(8, 8, 12, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 10px;
+            padding: 10px 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .auth-modal input:focus {
+            border-color: var(--neon-pink);
+            box-shadow: 0 0 10px var(--neon-pink-glow);
+        }
+
+        .auth-error {
+            font-size: 0.78rem;
+            color: var(--neon-pink);
+            min-height: 16px;
+        }
+
+        .auth-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        /* ==========================================================================
+           GLOWING STICKY NOTE PANELS
+           ========================================================================== */
+        .sticky-note {
+            position: absolute;
+            width: 220px;
+            min-height: 175px;
+            background: rgba(12, 12, 18, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 16px 18px 20px 18px;
+            cursor: grab;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: box-shadow 0.2s ease, transform 0.15s ease;
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            touch-action: none; /* Smooth mobile/tablet dragging */
+        }
+
+        .sticky-note:active {
+            cursor: grabbing;
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.75) rotate(0deg);
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Glowing Panel Variants (Pink, Green, and Favorite Purple Accent) */
+        .note-pink {
+            border: 1.5px solid var(--neon-pink);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.6),
+                0 0 18px var(--neon-pink-glow),
+                inset 0 0 12px rgba(255, 42, 133, 0.12);
+        }
+
+        .note-green {
+            border: 1.5px solid var(--neon-green);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.6),
+                0 0 18px var(--neon-green-glow),
+                inset 0 0 12px rgba(0, 245, 155, 0.12);
+        }
+
+        .note-purple {
+            border: 1.5px solid var(--fav-violet);
+            box-shadow: 
+                0 10px 25px rgba(0, 0, 0, 0.6),
+                0 0 18px var(--neon-purple-glow),
+                inset 0 0 12px rgba(108, 68, 187, 0.15);
+        }
+
+        .note-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            opacity: 0.75;
+        }
+
+        .note-tag {
+            font-family: var(--font-ui);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+        }
+
+        .delete-note-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: color 0.15s ease, background 0.15s ease;
+        }
+
+        .delete-note-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 42, 133, 0.35);
+        }
+
+        .note-content {
+            font-family: var(--font-handwritten);
+            font-size: 1.15rem;
+            line-height: 1.45;
+            color: #f8f8fc;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+            flex: 1;
+        }
+
+        /* Subtle bottom accent bar */
+        .note-footer-line {
+            height: 3px;
+            width: 36px;
+            border-radius: 3px;
+            margin-top: 14px;
+            opacity: 0.8;
+        }
+
+        .note-pink .note-footer-line { background: var(--neon-pink); }
+        .note-green .note-footer-line { background: var(--neon-green); }
+        .note-purple .note-footer-line { background: var(--fav-violet); }
+
+        /* Helper hint at bottom of desk */
+        .desk-hint {
+            position: fixed;
+            bottom: 16px;
+            right: 20px;
+            font-size: 0.78rem;
+            color: rgba(152, 152, 176, 0.55);
+            pointer-events: none;
+        }
+
+        /* Responsive adjustments for smaller mobile screens */
+        @media (max-width: 600px) {
+            .control-dock {
+                top: 12px;
+                padding: 12px 14px;
+            }
+            .input-group {
+                flex-wrap: wrap;
+            }
+            #note-input {
+                width: 100%;
+                flex: none;
+            }
+            .color-selector {
+                margin-right: auto;
+            }
+            .sticky-note {
+                width: 185px;
+                min-height: 150px;
+                padding: 14px;
+            }
+            .note-content {
+                font-size: 1.02rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Desk Workspace -->
+    <main id="desk" aria-label="Sticky note desk workspace">
+        
+        <!-- Floating Minimal Control Dock -->
+        <header class="control-dock">
+            <div class="dock-header">
+                <div class="brand-title">
+                    <!-- Custom Folded Sticky Note Logo with "tiny note" Text -->
+                    <svg class="brand-logo" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="tiny note logo">
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="180" y2="56" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#320583"/>
+                                <stop offset="60%" stop-color="#6c44bb"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Main rounded note badge -->
+                        <path d="M4 10C4 5.58172 7.58172 2 12 2H158L176 20V46C176 50.4183 172.418 54 168 54H12C7.58172 54 4 50.4183 4 46V10Z" fill="url(#logoGrad)" stroke="#ff2a85" stroke-width="1.5"/>
+                        <!-- Subtle shadow under folded corner -->
+                        <path d="M157 2.5L157 21H175.5Z" fill="#000000" fill-opacity="0.28"/>
+                        <!-- Forest green folded corner flap -->
+                        <path d="M158 2V20H176L158 2Z" fill="#426843"/>
+                        <!-- Minimal tiny note typography -->
+                        <text x="20" y="36" fill="#f8f8fc" font-family="'Bradley Hand', 'Segoe Print', system-ui, sans-serif" font-size="25" font-weight="700" letter-spacing="0.4">tiny note</text>
+                        <!-- Tiny neon accent dot -->
+                        <circle cx="144" cy="30" r="3.5" fill="#00f59b"/>
+                    </svg>
+                    <h1>tiny note</h1>
+                    <span class="welcome-msg">Hello welcome to tiny note</span>
+                </div>
+
+                <div class="auth-controls">
+                    <span id="auth-user-pill" class="auth-user-pill" style="display: none;"></span>
+                    <button type="button" id="open-signup-btn" class="sync-btn">Sign Up</button>
+                    <button type="button" id="open-login-btn" class="sync-btn">Log In</button>
+                    <button type="button" id="logout-btn" class="sync-btn save-btn" style="display: none;">Log Out</button>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="note-input" 
+                    placeholder="Write a tiny note..." 
+                    maxlength="220"
+                    autocomplete="off"
+                >
+
+                <!-- Glowing Panel Color Selector (Pink, Green, Favorite Purple) -->
+                <div class="color-selector" title="Choose panel glow color">
+                    <div class="color-dot dot-pink selected" data-color="pink" aria-label="Pink glow"></div>
+                    <div class="color-dot dot-green" data-color="green" aria-label="Green glow"></div>
+                    <div class="color-dot dot-purple" data-color="purple" aria-label="Purple glow"></div>
+                </div>
+
+                <button type="button" id="add-btn">Add</button>
+            </div>
+
+            <!-- Google Sheet Sync & Local CSV Controls -->
+            <div class="sync-bar">
+                <span class="sync-label">Board Sync:</span>
+                <div class="sync-actions">
+                    <button type="button" id="refresh-sheet-btn" class="sync-btn">Refresh Board</button>
+                    <button type="button" id="export-csv-btn" class="sync-btn save-btn">Export CSV</button>
+                </div>
+                <span id="sync-status" class="sync-status">Ready</span>
+            </div>
+        </header>
+
+        <div class="desk-hint">Tip: Drag any glowing note to arrange your desk</div>
+    </main>
+
+    <!-- Sign Up / Log In Modal -->
+    <div id="auth-modal-backdrop" class="auth-modal-backdrop" aria-hidden="true">
+        <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+            <h2 id="auth-modal-title">Sign Up</h2>
+            <input type="text" id="auth-username-input" placeholder="Username" maxlength="24" autocomplete="off">
+            <input type="password" id="auth-pin-input" placeholder="4-digit PIN (e.g. 1234)" maxlength="4" inputmode="numeric" autocomplete="off">
+            <div id="auth-error" class="auth-error"></div>
+            <div class="auth-modal-actions">
+                <button type="button" id="auth-cancel-btn" class="sync-btn">Cancel</button>
+                <button type="button" id="auth-submit-btn" class="sync-btn save-btn">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ==========================================================================
+         * 1. GOOGLE FORM & PUBLISHED SHEET CONFIGURATION
+         * Replace these blank strings with your Google Form action URL,
+         * your entry.xxxxxx field IDs, and your Published Google Sheet CSV link.
+         * ==========================================================================
+         */
+        const GOOGLE_FORM_ACTION_URL = ''; // Example: 'https://docs.google.com/forms/d/e/1FAIpQLSc.../formResponse'
+        const GOOGLE_SHEET_CSV_URL = '';   // Example: 'https://docs.google.com/spreadsheets/d/e/2PACX-.../pub?output=csv'
+
+        const FORM_FIELDS = {
+            content: 'entry.000001',   // Question 1: Note Content
+            category: 'entry.000002',  // Question 2: Note Category (Artist / Student / Gamer)
+            posRot: 'entry.000003',    // Question 3: Note Position/Rotation (e.g. "240,180,-2.5")
+            color: 'entry.000004'      // Question 4: Note Color (pink / green / purple)
+        };
+
+        const LOCAL_STORAGE_KEY = 'tiny_note_backup_v1';
+        const AUTH_USERS_KEY = 'tiny_note_users_v1';
+        const AUTH_SESSION_KEY = 'tiny_note_current_user_v1';
+
+        /**
+         * ==========================================================================
+         * 2. TINY NOTE APPLICATION LOGIC
+         * ==========================================================================
+         */
+        (function () {
+            // DOM Elements
+            const desk = document.getElementById('desk');
+            const noteInput = document.getElementById('note-input');
+            const addBtn = document.getElementById('add-btn');
+            const colorDots = document.querySelectorAll('.color-dot');
+            const roleBadges = document.querySelectorAll('.badge');
+            const refreshSheetBtn = document.getElementById('refresh-sheet-btn');
+            const exportCsvBtn = document.getElementById('export-csv-btn');
+            const syncStatus = document.getElementById('sync-status');
+
+            // Auth DOM Elements
+            const authUserPill = document.getElementById('auth-user-pill');
+            const openSignupBtn = document.getElementById('open-signup-btn');
+            const openLoginBtn = document.getElementById('open-login-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const authModalBackdrop = document.getElementById('auth-modal-backdrop');
+            const authModalTitle = document.getElementById('auth-modal-title');
+            const authUsernameInput = document.getElementById('auth-username-input');
+            const authPinInput = document.getElementById('auth-pin-input');
+            const authError = document.getElementById('auth-error');
+            const authCancelBtn = document.getElementById('auth-cancel-btn');
+            const authSubmitBtn = document.getElementById('auth-submit-btn');
+
+            // Application State
+            let selectedColor = 'pink';
+            let currentRole = 'Note';
+            let highestZIndex = 10;
+            let authMode = 'signup';
+            let currentUser = localStorage.getItem(AUTH_SESSION_KEY) || '';
+
+            function getActiveStorageKey() {
+                return currentUser
+                    ? `tiny_note_notes_${currentUser.toLowerCase()}`
+                    : LOCAL_STORAGE_KEY;
+            }
+
+            function getUsersMap() {
+                try {
+                    return JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '{}');
+                } catch {
+                    return {};
+                }
+            }
+
+            function saveUsersMap(users) {
+                localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+            }
+
+            function updateAuthUI() {
+                if (currentUser) {
+                    authUserPill.textContent = `@${currentUser}`;
+                    authUserPill.style.display = 'inline-flex';
+                    openSignupBtn.style.display = 'none';
+                    openLoginBtn.style.display = 'none';
+                    logoutBtn.style.display = 'inline-flex';
+                } else {
+                    authUserPill.style.display = 'none';
+                    openSignupBtn.style.display = 'inline-flex';
+                    openLoginBtn.style.display = 'inline-flex';
+                    logoutBtn.style.display = 'none';
+                }
+            }
+
+            function openAuthModal(mode) {
+                authMode = mode;
+                authModalTitle.textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
+                authSubmitBtn.textContent = mode === 'signup' ? 'Create Account' : 'Log In';
+                authUsernameInput.value = '';
+                authPinInput.value = '';
+                authError.textContent = '';
+                authModalBackdrop.classList.add('open');
+                authModalBackdrop.setAttribute('aria-hidden', 'false');
+                authUsernameInput.focus();
+            }
+
+            function closeAuthModal() {
+                authModalBackdrop.classList.remove('open');
+                authModalBackdrop.setAttribute('aria-hidden', 'true');
+            }
+
+            openSignupBtn.addEventListener('click', () => openAuthModal('signup'));
+            openLoginBtn.addEventListener('click', () => openAuthModal('login'));
+            authCancelBtn.addEventListener('click', closeAuthModal);
+
+            logoutBtn.addEventListener('click', () => {
+                currentUser = '';
+                localStorage.removeItem(AUTH_SESSION_KEY);
+                updateAuthUI();
+                clearDeskNotes();
+                loadFromLocalBackup();
+                updateStatus('Logged out', 'var(--text-muted)');
+            });
+
+            authSubmitBtn.addEventListener('click', () => {
+                const username = authUsernameInput.value.trim();
+                const pin = authPinInput.value.trim();
+                const key = username.toLowerCase();
+
+                if (!username) {
+                    authError.textContent = 'Please enter a username.';
+                    return;
+                }
+                if (!/^\d{4}$/.test(pin)) {
+                    authError.textContent = 'PIN must be exactly 4 digits.';
+                    return;
+                }
+
+                const users = getUsersMap();
+                if (authMode === 'signup') {
+                    if (users[key]) {
+                        authError.textContent = 'Username already exists. Try Log In.';
+                        return;
+                    }
+                    users[key] = { displayName: username, pin };
+                    saveUsersMap(users);
+                    currentUser = users[key].displayName;
+                    localStorage.setItem(AUTH_SESSION_KEY, currentUser);
+                    updateAuthUI();
+                    closeAuthModal();
+                    clearDeskNotes();
+                    saveToLocalBackup();
+                    updateStatus(`Welcome @${currentUser}!`, '#00f59b');
+                } else {
+                    if (!users[key] || users[key].pin !== pin) {
+                        authError.textContent = 'Invalid username or 4-digit PIN.';
+                        return;
+                    }
+                    currentUser = users[key].displayName;
+                    localStorage.setItem(AUTH_SESSION_KEY, currentUser);
+                    updateAuthUI();
+                    closeAuthModal();
+                    clearDeskNotes();
+                    loadFromLocalBackup();
+                    updateStatus(`Logged in as @${currentUser}`, '#00f59b');
+                }
+            });
+
+            /**
+             * Update the subtle status indicator in the control dock
+             */
+            function updateStatus(message, accentColor = null) {
+                syncStatus.textContent = message;
+                syncStatus.style.color = accentColor || 'var(--text-muted)';
+            }
+
+            /**
+             * Handle Glow Color Selection (Pink, Green, Purple)
+             */
+            colorDots.forEach(dot => {
+                dot.addEventListener('click', () => {
+                    colorDots.forEach(d => d.classList.remove('selected'));
+                    dot.classList.add('selected');
+                    selectedColor = dot.getAttribute('data-color');
+                    noteInput.focus();
+                });
+            });
+
+            /**
+             * Calculate a scattered random position on the desk
+             */
+            function getScatteredPosition() {
+                const deskWidth = window.innerWidth;
+                const deskHeight = window.innerHeight;
+
+                const noteWidth = deskWidth <= 600 ? 185 : 220;
+                const noteHeight = 180;
+
+                const minX = 24;
+                const maxX = Math.max(minX + 20, deskWidth - noteWidth - 24);
+
+                const minY = deskWidth <= 600 ? 175 : 145;
+                const maxY = Math.max(minY + 20, deskHeight - noteHeight - 36);
+
+                const randomX = Math.floor(Math.random() * (maxX - minX + 1)) + minX;
+                const randomY = Math.floor(Math.random() * (maxY - minY + 1)) + minY;
+                const randomAngle = (Math.random() * 10 - 5).toFixed(1);
+
+                return { x: randomX, y: randomY, angle: randomAngle };
+            }
+
+            /**
+             * Parse "x,y,angle" string into a position object, or fall back to scattered coordinates
+             */
+            function parsePosRotString(posRotStr) {
+                if (!posRotStr || typeof posRotStr !== 'string') {
+                    return getScatteredPosition();
+                }
+                const parts = posRotStr.split(',').map(v => parseFloat(v.trim()));
+                if (parts.length >= 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
+                    // Clamp coordinates so notes stay visible even on smaller screens
+                    const clampedX = Math.min(Math.max(12, parts[0]), Math.max(20, window.innerWidth - 230));
+                    const clampedY = Math.min(Math.max(130, parts[1]), Math.max(150, window.innerHeight - 190));
+                    return {
+                        x: clampedX,
+                        y: clampedY,
+                        angle: parts[2].toFixed(1)
+                    };
+                }
+                return getScatteredPosition();
+            }
+
+            /**
+             * Save current desk notes to localStorage as a backup fallback
+             */
+            function saveToLocalBackup() {
+                try {
+                    const notesData = collectDeskNotes();
+                    localStorage.setItem(getActiveStorageKey(), JSON.stringify(notesData));
+                } catch (err) {
+                    console.warn('LocalStorage backup unavailable:', err);
+                }
+            }
+
+            /**
+             * Load notes from localStorage backup when Google Sheet URL is blank or offline
+             */
+            function loadFromLocalBackup() {
+                try {
+                    const raw = localStorage.getItem(getActiveStorageKey());
+                    if (!raw) return false;
+                    const savedNotes = JSON.parse(raw);
+                    if (!Array.isArray(savedNotes) || savedNotes.length === 0) return false;
+
+                    clearDeskNotes();
+                    savedNotes.forEach(note => {
+                        renderNoteOnDesk(note.content, note.color, note.category, {
+                            x: note.x,
+                            y: note.y,
+                            angle: note.angle
+                        });
+                    });
+                    return true;
+                } catch (err) {
+                    console.warn('Failed to read localStorage backup:', err);
+                    return false;
+                }
+            }
+
+            /**
+             * Remove all rendered sticky notes from the desk before re-populating
+             */
+            function clearDeskNotes() {
+                document.querySelectorAll('.sticky-note').forEach(el => el.remove());
+            }
+
+            /**
+             * POST a newly submitted note to Google Forms (with localStorage fallback)
+             */
+            async function submitNoteToGoogleForm(noteRecord) {
+                // Always keep localStorage backup updated
+                saveToLocalBackup();
+
+                // If the Google Form URL is still blank, rely on localStorage fallback
+                if (!GOOGLE_FORM_ACTION_URL || !GOOGLE_FORM_ACTION_URL.trim()) {
+                    updateStatus('Saved locally (Form URL blank)', '#00f59b');
+                    return;
+                }
+
+                updateStatus('Saving to Google Sheet...', '#ff2a85');
+
+                try {
+                    const payload = new URLSearchParams();
+                    payload.append(FORM_FIELDS.content, noteRecord.content);
+                    payload.append(FORM_FIELDS.category, noteRecord.category);
+                    payload.append(FORM_FIELDS.posRot, noteRecord.posRot);
+                    payload.append(FORM_FIELDS.color, noteRecord.color);
+
+                    await fetch(GOOGLE_FORM_ACTION_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        },
+                        body: payload.toString()
+                    });
+
+                    updateStatus('Saved to Google Sheet!', '#00f59b');
+                } catch (error) {
+                    console.error('Error submitting to Google Form:', error);
+                    updateStatus('Saved locally (Network error)', '#ff2a85');
+                }
+            }
+
+            /**
+             * GET and parse existing notes from the Published Google Sheet CSV
+             */
+            async function loadNotesFromGoogleSheet() {
+                // Fallback to localStorage if CSV URL is not configured yet
+                if (!GOOGLE_SHEET_CSV_URL || !GOOGLE_SHEET_CSV_URL.trim()) {
+                    const loadedLocal = loadFromLocalBackup();
+                    updateStatus(
+                        loadedLocal ? 'Loaded from local backup' : 'Ready (Add Sheet URL to sync)',
+                        'var(--text-muted)'
+                    );
+                    return;
+                }
+
+                updateStatus('Loading board...', '#6c44bb');
+
+                try {
+                    // Cache-busting query param ensures fresh entries appear immediately
+                    const separator = GOOGLE_SHEET_CSV_URL.includes('?') ? '&' : '?';
+                    const fetchUrl = `${GOOGLE_SHEET_CSV_URL}${separator}t=${Date.now()}`;
+
+                    const response = await fetch(fetchUrl);
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const csvText = await response.text();
+                    const rows = parseCsvRows(csvText);
+
+                    // Row 0 is the Google Sheet header row (Timestamp, Question 1, Question 2, ...)
+                    if (rows.length <= 1) {
+                        clearDeskNotes();
+                        updateStatus('Board synced (0 notes)', '#00f59b');
+                        return;
+                    }
+
+                    clearDeskNotes();
+                    let loadedCount = 0;
+
+                    for (let i = 1; i < rows.length; i++) {
+                        const row = rows[i];
+                        // Skip Column 0 (Google's automatic Timestamp)
+                        // Column 1: Note Content | Column 2: Note Category | Column 3: Position/Rotation | Column 4: Note Color
+                        const content = (row[1] || '').trim();
+                        if (!content) continue;
+
+                        const category = (row[2] || 'Note').trim();
+                        const posRotRaw = (row[3] || '').trim();
+                        const colorRaw = (row[4] || 'pink').trim().toLowerCase();
+
+                        const validColor = ['pink', 'green', 'purple'].includes(colorRaw) ? colorRaw : 'pink';
+                        const parsedPos = parsePosRotString(posRotRaw);
+
+                        renderNoteOnDesk(content, validColor, category, parsedPos);
+                        loadedCount++;
+                    }
+
+                    saveToLocalBackup();
+                    updateStatus(`Synced ${loadedCount} note${loadedCount === 1 ? '' : 's'}`, '#00f59b');
+                } catch (error) {
+                    console.error('Error loading Google Sheet CSV:', error);
+                    loadFromLocalBackup();
+                    updateStatus('Sync offline (Loaded backup)', '#ff2a85');
+                }
+            }
+
+            /**
+             * Render a single glowing sticky note onto the desk DOM
+             */
+            function renderNoteOnDesk(text, noteColor = 'pink', noteRole = 'Note', pos = null) {
+                const finalPos = pos || getScatteredPosition();
+                highestZIndex += 1;
+
+                const noteEl = document.createElement('article');
+                noteEl.className = `sticky-note note-${noteColor}`;
+                noteEl.dataset.color = noteColor;
+                noteEl.dataset.role = noteRole;
+                noteEl.dataset.angle = finalPos.angle;
+                noteEl.style.left = `${finalPos.x}px`;
+                noteEl.style.top = `${finalPos.y}px`;
+                noteEl.style.zIndex = highestZIndex;
+                noteEl.style.transform = `rotate(${finalPos.angle}deg)`;
+
+                // Top bar (role tag + close button)
+                const topBar = document.createElement('div');
+                topBar.className = 'note-top-bar';
+
+                const tagSpan = document.createElement('span');
+                tagSpan.className = 'note-tag';
+                tagSpan.textContent = noteRole;
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.className = 'delete-note-btn';
+                deleteBtn.type = 'button';
+                deleteBtn.innerHTML = '&times;';
+                deleteBtn.title = 'Hide note from view';
+                deleteBtn.setAttribute('aria-label', 'Hide note from view');
+
+                deleteBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+                deleteBtn.addEventListener('click', () => {
+                    noteEl.style.opacity = '0';
+                    noteEl.style.transform = `scale(0.8) rotate(${finalPos.angle}deg)`;
+                    setTimeout(() => {
+                        noteEl.remove();
+                        saveToLocalBackup();
+                    }, 180);
+                });
+
+                topBar.appendChild(tagSpan);
+                topBar.appendChild(deleteBtn);
+
+                // Handwritten note text body
+                const contentEl = document.createElement('div');
+                contentEl.className = 'note-content';
+                contentEl.textContent = text;
+
+                // Decorative glowing accent bar
+                const footerLine = document.createElement('div');
+                footerLine.className = 'note-footer-line';
+
+                noteEl.appendChild(topBar);
+                noteEl.appendChild(contentEl);
+                noteEl.appendChild(footerLine);
+
+                // Enable smooth mouse & touch dragging
+                makeDraggable(noteEl, finalPos.angle);
+
+                desk.appendChild(noteEl);
+                return finalPos;
+            }
+
+            /**
+             * Create a new note from user input, render it, and POST to Google Forms
+             */
+            function handleCreateNewNote(rawText) {
+                const trimmedText = rawText.trim();
+                if (!trimmedText) {
+                    noteInput.style.borderColor = '#ff2a85';
+                    noteInput.focus();
+                    return;
+                }
+
+                noteInput.style.borderColor = '';
+                const pos = renderNoteOnDesk(trimmedText, selectedColor, currentRole);
+
+                const noteRecord = {
+                    content: trimmedText,
+                    category: currentRole,
+                    posRot: `${pos.x},${pos.y},${pos.angle}`,
+                    color: selectedColor
+                };
+
+                submitNoteToGoogleForm(noteRecord);
+            }
+
+            /**
+             * Enables smooth pointer (mouse + touch) drag-and-drop on any sticky note
+             */
+            function makeDraggable(element, baseAngle) {
+                let isDragging = false;
+                let startX = 0;
+                let startY = 0;
+                let initialLeft = 0;
+                let initialTop = 0;
+
+                element.addEventListener('pointerdown', (e) => {
+                    isDragging = true;
+                    highestZIndex += 1;
+                    element.style.zIndex = highestZIndex;
+
+                    startX = e.clientX;
+                    startY = e.clientY;
+                    initialLeft = parseFloat(element.style.left) || 0;
+                    initialTop = parseFloat(element.style.top) || 0;
+
+                    element.style.transform = `scale(1.04) rotate(0deg)`;
+                    element.setPointerCapture(e.pointerId);
+                });
+
+                element.addEventListener('pointermove', (e) => {
+                    if (!isDragging) return;
+
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+
+                    const maxX = window.innerWidth - element.offsetWidth;
+                    const maxY = window.innerHeight - element.offsetHeight;
+
+                    const nextLeft = Math.min(Math.max(0, initialLeft + dx), maxX);
+                    const nextTop = Math.min(Math.max(0, initialTop + dy), maxY);
+
+                    element.style.left = `${nextLeft}px`;
+                    element.style.top = `${nextTop}px`;
+                });
+
+                const endDrag = (e) => {
+                    if (!isDragging) return;
+                    isDragging = false;
+                    element.style.transform = `scale(1) rotate(${baseAngle}deg)`;
+                    if (element.hasPointerCapture(e.pointerId)) {
+                        element.releasePointerCapture(e.pointerId);
+                    }
+                    saveToLocalBackup();
+                };
+
+                element.addEventListener('pointerup', endDrag);
+                element.addEventListener('pointercancel', endDrag);
+            }
+
+            /**
+             * Event Listeners for Adding Notes & Syncing
+             */
+            addBtn.addEventListener('click', () => {
+                handleCreateNewNote(noteInput.value);
+                noteInput.value = '';
+                noteInput.focus();
+            });
+
+            noteInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleCreateNewNote(noteInput.value);
+                    noteInput.value = '';
+                }
+            });
+
+            refreshSheetBtn.addEventListener('click', () => {
+                loadNotesFromGoogleSheet();
+            });
+
+            /**
+             * Gather all notes currently on the desk into a clean array
+             */
+            function collectDeskNotes() {
+                const noteEls = document.querySelectorAll('.sticky-note');
+                const notesData = [];
+                noteEls.forEach(el => {
+                    const content = el.querySelector('.note-content').textContent;
+                    notesData.push({
+                        content: content,
+                        category: el.dataset.role || 'Note',
+                        color: el.dataset.color || 'pink',
+                        x: Math.round(parseFloat(el.style.left) || 100),
+                        y: Math.round(parseFloat(el.style.top) || 200),
+                        angle: parseFloat(el.dataset.angle) || 0
+                    });
+                });
+                return notesData;
+            }
+
+            /**
+             * Escape a string value safely for CSV spreadsheet cells
+             */
+            function escapeCsvCell(value) {
+                const str = String(value ?? '');
+                if (str.includes('"') || str.includes(',') || str.includes('\n')) {
+                    return `"${str.replace(/"/g, '""')}"`;
+                }
+                return str;
+            }
+
+            /**
+             * Export current desk notes as a downloadable CSV backup
+             */
+            exportCsvBtn.addEventListener('click', () => {
+                const notes = collectDeskNotes();
+                const header = ['Timestamp', 'Note Content', 'Note Category', 'Note Position/Rotation', 'Note Color'];
+                const csvLines = [header.join(',')];
+
+                notes.forEach(n => {
+                    const row = [
+                        escapeCsvCell(new Date().toISOString()),
+                        escapeCsvCell(n.content),
+                        escapeCsvCell(n.category),
+                        escapeCsvCell(`${n.x},${n.y},${n.angle}`),
+                        escapeCsvCell(n.color)
+                    ];
+                    csvLines.push(row.join(','));
+                });
+
+                const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'tiny-note-backup.csv';
+                link.click();
+                URL.revokeObjectURL(url);
+                updateStatus('Exported CSV backup', '#00f59b');
+            });
+
+            /**
+             * Parse CSV text safely into rows and columns (handles commas & newlines inside quotes)
+             */
+            function parseCsvRows(csvText) {
+                const rows = [];
+                let currentRow = [];
+                let currentVal = '';
+                let insideQuotes = false;
+
+                for (let i = 0; i < csvText.length; i++) {
+                    const char = csvText[i];
+                    const nextChar = csvText[i + 1];
+
+                    if (insideQuotes) {
+                        if (char === '"' && nextChar === '"') {
+                            currentVal += '"';
+                            i++;
+                        } else if (char === '"') {
+                            insideQuotes = false;
+                        } else {
+                            currentVal += char;
+                        }
+                    } else {
+                        if (char === '"') {
+                            insideQuotes = true;
+                        } else if (char === ',') {
+                            currentRow.push(currentVal);
+                            currentVal = '';
+                        } else if (char === '\r' && nextChar === '\n') {
+                            currentRow.push(currentVal);
+                            rows.push(currentRow);
+                            currentRow = [];
+                            currentVal = '';
+                            i++;
+                        } else if (char === '\n' || char === '\r') {
+                            currentRow.push(currentVal);
+                            rows.push(currentRow);
+                            currentRow = [];
+                            currentVal = '';
+                        } else {
+                            currentVal += char;
+                        }
+                    }
+                }
+
+                if (currentVal.length > 0 || currentRow.length > 0) {
+                    currentRow.push(currentVal);
+                    rows.push(currentRow);
+                }
+
+                return rows;
+            }
+
+            // Automatically load saved notes when the page opens
+            window.addEventListener('DOMContentLoaded', () => {
+                updateAuthUI();
+                loadNotesFromGoogleSheet();
+            });
+        })();
+    </script>
+</body>
+</html>
